@@ -25,8 +25,8 @@
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats-pi-two-89.vercel.app/api?username=gayashvihangana&show_icons=true&include_all_commits=true&count_private=true&hide_rank=true&hide_title=true&hide=stars,issues&show=prs_merged,reviews&line_height=24&card_width=419&icon_color=8FA0FF&bg_color=161B22&border_color=30363D&border_radius=12&text_color=F0F3F6&title_color=F0F3F6&disable_animations=true&cache_seconds=86400" />
-  <img src="https://github-readme-stats-pi-two-89.vercel.app/api?username=gayashvihangana&show_icons=true&include_all_commits=true&count_private=true&hide_rank=true&hide_title=true&hide=stars,issues&show=prs_merged,reviews&line_height=24&card_width=419&icon_color=2F4BE0&bg_color=F6F8FA&border_color=D1D9E0&border_radius=12&text_color=14161C&title_color=14161C&disable_animations=true&cache_seconds=86400" width="416" alt="GitHub stats" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats-pi-two-89.vercel.app/api?username=gayashvihangana&show_icons=true&include_all_commits=true&count_private=true&hide_rank=true&hide_title=true&hide=stars%2Cissues&show=prs_merged%2Creviews&line_height=24&card_width=419&icon_color=8FA0FF&bg_color=161B22&border_color=30363D&border_radius=12&text_color=F0F3F6&title_color=F0F3F6&disable_animations=true&cache_seconds=86400" />
+  <img src="https://github-readme-stats-pi-two-89.vercel.app/api?username=gayashvihangana&show_icons=true&include_all_commits=true&count_private=true&hide_rank=true&hide_title=true&hide=stars%2Cissues&show=prs_merged%2Creviews&line_height=24&card_width=419&icon_color=2F4BE0&bg_color=F6F8FA&border_color=D1D9E0&border_radius=12&text_color=14161C&title_color=14161C&disable_animations=true&cache_seconds=86400" width="416" alt="GitHub stats" />
 </picture>
 <picture>
   <source media="(max-width: 600px)" srcset="assets/gap-mobile.svg" />
