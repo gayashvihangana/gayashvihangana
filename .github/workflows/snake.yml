@@ -26,8 +26,8 @@ jobs:
         with:
           github_user_name: gayashvihangana
           outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
+            dist/github-contribution-grid-snake.svg?color_snake=#FF7452&color_dots=#ebedf0,#c3cbf8,#8e9df0,#5c72e8,#2f4be0
+            dist/github-contribution-grid-snake-dark.svg?color_snake=#FFB627&color_dots=#161b22,#1d2a6b,#2a3fae,#2f4be0,#7e90f2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
