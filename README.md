@@ -3,7 +3,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/card-mobile-dark.svg" />
   <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/card-mobile-light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="assets/card-dark.svg" />
-  <img src="assets/card-light.svg" width="100%" alt="Gayash Vihangana. Role: Full-stack developer. Study: Computer Science, UCSC. From: Sri Lanka. Open to: Software engineering internships." />
+  <img src="assets/card-light.svg" width="100%" alt="Gayash Vihangana. Role: Full-stack developer. Study: Computer Science, UCSC. From: Colombo, Sri Lanka. Open to: Software engineering internships." />
 </picture>
 </p>
 
