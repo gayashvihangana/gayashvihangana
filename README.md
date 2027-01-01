@@ -1,4 +1,4 @@
-<p><img src="assets/hero.svg" width="100%" alt="Gayash Vihangana, full-stack developer in Colombo, Sri Lanka" /></p>
+<p><img src="assets/hero.svg" width="100%" alt="Gayash Vihangana, full-stack developer in Colombo, Sri Lanka, drawn working at a desk by a window at night" /></p>
 
 ## 👋 I'm Gayash!
 

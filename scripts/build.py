@@ -80,8 +80,8 @@ def text(x, y, s, size, fill, face="b", anchor="start", extra=""):
 def svg(w, h, label, body, css=""):
     faces = "".join(
         f'@font-face{{font-family:{fam};src:url(data:font/woff2;base64,{base64.b64encode((FONTS / f).read_bytes()).decode()})}}'
-        for fam, f in (("D", "courier-prime-bold.woff2"), ("B", "courier-prime-regular.woff2")))
-    css = faces + ".d{font-family:D,Courier New,monospace;font-weight:700}.b{font-family:B,Courier New,monospace}" + css
+        for fam, f in (("D", "jetbrains-mono-bold.woff2"), ("B", "jetbrains-mono-regular.woff2")))
+    css = faces + ".d{font-family:D,ui-monospace,Menlo,Consolas,monospace;font-weight:700}.b{font-family:B,ui-monospace,Menlo,Consolas,monospace}" + css
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{label}">'
             f"<style>{css}</style>{body}</svg>\n")
 
@@ -134,36 +134,25 @@ def card(w, h):
             + f'<path d="{lines}" stroke="#5C78FF" stroke-opacity=".07"/>')
 
 
-def caps(x, y, s, size=17, fill=MUTED, anchor="start"):
-    return text(x, y, s.upper(), size, fill, anchor=anchor, extra=' letter-spacing="3"')
+STARS = [(826, 173), (855, 211), (808, 252), (957, 335), (1030, 399), (1034, 118), (871, 301)]
 
 
-def arcs(cx, cy, r, colour, dash, cls):
-    return (f'<circle class="{cls}" cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{colour}" stroke-width="1.8" '
-            f'stroke-dasharray="{dash}" style="transform-origin:{cx}px {cy}px"/>')
-
-
-def hero(d):
-    w, h, cx, cy = 1000, 560, 764, 222
-    hatch = ('<pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">'
-             f'<rect width="6" height="6" fill="#26335F"/><path d="M0 1.5H6M1.5 0V6" stroke="{INK}" stroke-width="1.9"/></pattern>')
-    name = "".join(f'<text class="d" x="42" y="{y}" font-size="86" fill="url(#h)" stroke="{INK}" stroke-width="1.6">{s}</text>'
-                   for y, s in ((176, "Gayash"), (264, "Vihangana")))
-    face = (FONTS.parent / "portrait.svg.txt").read_text()
-    numbers = [("Contributions", f"{d['total']:,}"), ("Pull requests", f"{d['prs']:,}"),
-               ("Code reviews", f"{d['reviews']:,}"), ("Day streak", str(d["current"]))]
-    body = [hatch, card(w, h), caps(44, 84, "Hello, world. I'm", 20, BLUE), name,
-            text(44, 330, "Full-stack developer", 27, INK, "d"),
-            text(44, 364, "Java / TypeScript / Python", 22, INK), text(44, 396, "Colombo, Sri Lanka", 20, MUTED),
-            f'<g transform="translate({cx - 193} {cy - 193})">{face}</g>',
-            arcs(cx, cy, 200, LINE, "none", ""), arcs(cx, cy, 200, BLUE, "150 90 60 120", "r"), arcs(cx, cy, 208, "#8A7BFF", "90 200 130 160", "q"),
-            f'<path d="M44 456H956" stroke="{LINE}" stroke-width="1.5"/>']
-    for i, (label, n) in enumerate(numbers):
-        x = 44 + i * 236
-        body += [caps(x, 491, label, 16), text(x, 534, n, 40, INK, "d")]
-    css = ("@keyframes s{to{transform:rotate(360deg)}}.r{animation:s 60s linear infinite}.q{animation:s 90s linear infinite reverse}"
-           "@media(prefers-reduced-motion:reduce){.r,.q{animation:none}}")
-    return svg(w, h, "Gayash Vihangana, full-stack developer. " + ", ".join(f"{k}: {v}" for k, v in numbers), "".join(body), css)
+def hero():
+    """The night-desk artwork (scripts/scene.webp) with live text beside it."""
+    w, h, k, ox = 1000, 656, 1000 / 1720, 408
+    art = base64.b64encode((FONTS.parent / "scene.webp").read_bytes()).decode()
+    stars = "".join(f'<rect class="s" style="animation-delay:{i * .7:.1f}s" x="{x - 4}" y="{y - 4}" width="8" height="8" fill="{INK}"/>'
+                    for i, (x, y) in enumerate(STARS))
+    body = [f'<clipPath id="c">{rect(1.5, 1.5, w - 3, h - 3, 17, "#fff")}</clipPath>', rect(.75, .75, w - 1.5, h - 1.5, 18, BG, LINE),
+            f'<g clip-path="url(#c)"><g transform="scale({k:.5f}) translate({ox} 0)">'
+            f'<image width="1312" height="1199" href="data:image/webp;base64,{art}"/>{stars}</g></g>',
+            text(42, 104, "Gayash", 70, INK, "d"), text(42, 182, "Vihangana", 70, INK, "d"),
+            text(44, 236, "Full-stack developer", 25, BLUE, "d"),
+            f'<rect class="k" x="352" y="216" width="13" height="25" fill="{BLUE}"/>',
+            text(44, 276, "Computer Science, UCSC", 21, INK), text(44, 308, "Colombo, Sri Lanka", 21, MUTED)]
+    css = ("@keyframes k{50%{opacity:0}}@keyframes s{50%{opacity:.1}}.k{animation:k 1.1s step-end infinite}.s{animation:s 4.5s ease-in-out infinite}"
+           "@media(prefers-reduced-motion:reduce){.k,.s{animation:none}}")
+    return svg(w, h, "Gayash Vihangana, full-stack developer, working at a desk by a window at night", "".join(body), css)
 
 
 def radar(d, cx, cy, r):
@@ -208,7 +197,7 @@ def contributions(d):
 
 def main():
     d = read_data(sys.argv[1])
-    files = {"hero.svg": hero(d), "stats.svg": stats(d), "contributions.svg": contributions(d)}
+    files = {"hero.svg": hero(), "stats.svg": stats(d), "contributions.svg": contributions(d)}
     (ROOT / "assets").mkdir(exist_ok=True)
     for name, body in files.items():
         (ROOT / "assets" / name).write_text(body)
