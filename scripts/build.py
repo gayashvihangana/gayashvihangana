@@ -137,6 +137,16 @@ def card(w, h):
 STARS = [(826, 173), (855, 211), (808, 252), (957, 335), (1030, 399), (1034, 118), (871, 301)]
 
 
+def ascii_name(x, y, step):
+    """Draws scripts/name.txt with one "+" per character, brighter on the edges."""
+    rows = (FONTS.parent / "name.txt").read_text().splitlines()
+    on = {(c, r) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "#"}
+    edge = {(c, r) for c, r in on if not {(c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)} <= on}
+    a = step * .42
+    draw = lambda cells: "".join(f"M{x + c * step:.1f} {y + r * step:.1f}h{2 * a:.1f}m-{a:.1f}-{a:.1f}v{2 * a:.1f}" for c, r in sorted(cells))
+    return f'<g fill="none" stroke-width="1.45"><path d="{draw(on - edge)}" stroke="#A9B8EA"/><path d="{draw(edge)}" stroke="#FFFFFF"/></g>'
+
+
 def hero():
     """The night-desk artwork (scripts/scene.webp) with live text beside it."""
     w, h, k, ox = 1000, 656, 1000 / 1720, 408
@@ -146,7 +156,7 @@ def hero():
     body = [f'<clipPath id="c">{rect(1.5, 1.5, w - 3, h - 3, 17, "#fff")}</clipPath>', rect(.75, .75, w - 1.5, h - 1.5, 18, BG, LINE),
             f'<g clip-path="url(#c)"><g transform="scale({k:.5f}) translate({ox} 0)">'
             f'<image width="1312" height="1199" href="data:image/webp;base64,{art}"/>{stars}</g></g>',
-            text(42, 104, "Gayash", 70, INK, "d"), text(42, 182, "Vihangana", 70, INK, "d"),
+            ascii_name(42, 34, 3.35),
             text(44, 236, "Full-stack developer", 25, BLUE, "d"),
             f'<rect class="k" x="352" y="216" width="13" height="25" fill="{BLUE}"/>',
             text(44, 276, "Computer Science, UCSC", 21, INK), text(44, 308, "Colombo, Sri Lanka", 21, MUTED)]
