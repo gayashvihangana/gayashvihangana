@@ -33,9 +33,11 @@
   <img src="assets/icons/cloudflare.svg" width="58" height="58" alt="Cloudflare" title="Cloudflare" />
 </p>
 
+<!-- projects hidden for now
 ## 🚀 Projects
 
 <p><img src="assets/projects/fixy.svg" width="100%" align="top" alt="Fixy. Home services marketplace, a team build. I own the wallet and payments. NestJS, TypeScript, PostgreSQL, Prisma." /><img src="assets/projects/swifttrack.svg" width="100%" align="top" alt="SwiftTrack. Links orders, billing and the warehouse. Load tested at 40 orders a second. Java, Spring Boot, RabbitMQ, Apache Camel, React." /><a href="https://mobilux-demo-gayashvihanganateam.vercel.app/"><img src="assets/projects/mobilux.svg" width="100%" align="top" alt="Mobilux. Runs a repair shop, booking to invoice. Made for my own phone repair business. Next.js, TypeScript, PostgreSQL, Prisma." /></a><a href="https://github.com/shashindu007/AgriTech"><img src="assets/projects/agritech.svg" width="100%" align="top" alt="AgriTech. Farmers sell to buyers. Built by a team. I made the listings, offers and orders. Spring Boot, React, TypeScript, PostgreSQL." /></a><a href="https://github.com/gayashvihangana/spudger-releases/releases/latest"><img src="assets/projects/spudger.svg" width="100%" align="top" alt="Spudger. Checks phone health over USB. A Windows app for repair technicians. Python, Electron, React, TypeScript, SQLite." /></a></p>
+-->
 
 ## 📊 GitHub
 
