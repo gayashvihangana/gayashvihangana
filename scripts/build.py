@@ -1,6 +1,7 @@
 """Draws the profile images in assets/.
 
   python3 scripts/build.py path/to/snake-dark.svg
+  python3 scripts/build.py projects                 (project cards only, offline)
 
 The daily grid is read from the snake SVG, the totals from the two stats
 services. Nothing is written unless every source answers, so a bad day
@@ -222,7 +223,63 @@ def contributions(d):
     return svg(w, h, f"{d['total']:,} contributions since {d['since']}. Current streak {d['current']} days, longest {d['longest']} days.", "".join(body))
 
 
+# ---------- projects ----------
+
+# file, name, kind, two lines of text, icons, link label (None when the code is private), glow
+PROJECTS = [
+    ("fixy", "Fixy", "Home-services marketplace, team project",
+     "Customers book verified cleaners, plumbers and electricians.",
+     "I own the wallet and payments, built on an append-only ledger.",
+     ("nestjs", "typescript", "postgresql", "prisma"), None, "#E0457B"),
+    ("swifttrack", "SwiftTrack", "Logistics middleware",
+     "One order updates billing, route planning and the warehouse.",
+     "Load tested at 40 orders a second on one laptop, no errors.",
+     ("java", "spring", "rabbitmq", "react", "docker"), None, "#FF7A2F"),
+    ("mobilux", "Mobilux", "Repair shop management platform",
+     "Customers book repairs online, track them and get invoices.",
+     "Built from my own repair business. Shows real profit per job.",
+     ("nextjs", "typescript", "postgresql", "prisma"), "Live demo", "#5C78FF"),
+    ("agritech", "AgriTech", "Farm-to-market platform, team project",
+     "Sri Lankan farmers sell their produce directly to buyers.",
+     "I built listings, offers and orders, and set up monitoring.",
+     ("spring", "react", "typescript", "postgresql", "prometheus"), "View code", "#37B46B"),
+    ("spudger", "Spudger", "Phone diagnostics app for Windows",
+     "Reads battery, storage and hardware details over USB.",
+     "Works with Android and iPhone, and prints repair reports.",
+     ("python", "electron", "react", "typescript", "sqlite"), "Download", "#1FB5C9"),
+]
+
+
+def project(n, name, kind, line1, line2, icons, link, glow):
+    w, h = 846, 186
+    body = [f'<defs><clipPath id="c">{rect(1.5, 1.5, w - 3, h - 3, 17, "#fff")}</clipPath>'
+            f'<radialGradient id="g" cx="1" cy="0" r="1"><stop stop-color="{glow}" stop-opacity=".38"/>'
+            f'<stop offset=".62" stop-color="{glow}" stop-opacity="0"/></radialGradient></defs>',
+            card(w, h), f'<g clip-path="url(#c)">{rect(0, 0, w, h, 0, "url(#g)")}{rect(0, 0, 7, h, 0, glow)}</g>',
+            text(34, 54, f"{n:02}", 33, glow, "p"), text(86, 54, name, 33, INK, "p"),
+            text(34, 88, kind, 19, MUTED), text(34, 130, line1, 20, INK), text(34, 158, line2, 20, INK)]
+    for i, icon in enumerate(reversed(icons)):      # icon files carry their own gap: 256 of 354 units is icon
+        src = base64.b64encode((ROOT / "assets/icons" / f"{icon}.svg").read_bytes()).decode()
+        body.append(f'<image x="{w - 30 - 40 - i * 52}" y="24" width="55.3" height="55.3" href="data:image/svg+xml;base64,{src}"/>')
+    if link:
+        body.append(text(w - 50, 94, link, 19, INK, "d", "end")
+                    + f'<path d="M{w - 42} 93l10-10m-8 0h8v8" fill="none" stroke="{INK}" stroke-width="2.2"/>')
+    pixel = base64.b64encode((FONTS / "departure-mono.woff2").read_bytes()).decode()
+    css = f"@font-face{{font-family:P;src:url(data:font/woff2;base64,{pixel})}}.p{{font-family:P,ui-monospace,monospace}}"
+    return svg(w, h, f"{name}. {kind}. {line1} {line2}", "".join(body), css)
+
+
+def write_projects():
+    out = ROOT / "assets" / "projects"
+    out.mkdir(parents=True, exist_ok=True)
+    for n, (file, *rest) in enumerate(PROJECTS, 1):
+        (out / f"{file}.svg").write_text(project(n, *rest))
+
+
 def main():
+    write_projects()
+    if sys.argv[1] == "projects":
+        return
     d = read_data(sys.argv[1])
     files = {"hero.svg": hero(), "stats.svg": stats(d), "contributions.svg": contributions(d)}
     (ROOT / "assets").mkdir(exist_ok=True)
