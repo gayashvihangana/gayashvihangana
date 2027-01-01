@@ -1,21 +1,6 @@
 <p><img src="assets/hero.svg" width="100%" alt="Gayash Vihangana, full-stack developer in Colombo, Sri Lanka, drawn working at a desk by a window at night" /></p>
 
-## 👋 I'm Gayash!
-
-<img src="assets/mascot.svg" align="right" width="38%" alt="A junglefowl setting off a confetti popper" />
-
-I build web apps with Java, TypeScript and React, and machine learning projects in Python.
-
-- 🎓 Computer Science undergraduate at UCSC, University of Colombo
-- 💼 **Open to software engineering internships**
-- 💳 I own the wallet and payments module at Fixy
-- 🔧 Building Mobilux, a management platform for repair shops
-- 🏏 I made a [cricket win predictor](https://cricket-win-predictor-26.streamlit.app/) you can try
-- 📫 Reach me on [LinkedIn](https://www.linkedin.com/in/gayashvihangana) or by [email](mailto:gayashvihangana@gmail.com)
-
-![Profile views](https://komarev.com/ghpvc/?username=gayashvihangana&label=PROFILE+VIEWS&style=flat-square&color=3f58db)
-
-<br clear="both" />
+**Open to software engineering internships** · [LinkedIn](https://www.linkedin.com/in/gayashvihangana) · [Email](mailto:gayashvihangana@gmail.com)
 
 ## 🛠️ Technologies
 
