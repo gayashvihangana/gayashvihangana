@@ -260,16 +260,14 @@ def project(i, rows, name, line1, line2, tools, link):
     w, h, last = 846, 168, len(PROJECTS) - 1
     top, bottom = (.75 if i == 0 else -40), (h - .75 if i == last else h + 40)
     body = [rect(.75, top, w - 1.5, bottom - top, 18, BG, LINE), pixels(32, 24, rows),
-            text(236, 52, name, 33, INK, "p"), text(236, 86, line1, 22, INK, "p"), text(236, 112, line2, 22, INK, "p"),
-            text(236, 143, tools, 18, MUTED)]
+            text(236, 52, name, 27, INK, "d"), text(236, 84, line1, 19, INK), text(236, 109, line2, 19, INK),
+            text(236, 140, tools, 16, MUTED)]
     if i < last:
         body.append(f'<path d="M32 {h - 1}H{w - 32}" stroke="{LINE}" stroke-width="2"/>')
     if link:
-        x = w - 32 - round(len(link) * 14)
-        body += [text(w - 32, 50, link, 22, BLUE, "p", "end"), f'<path d="M{x} 57H{w - 32}" stroke="{BLUE}" stroke-width="2"/>']
-    pixel = base64.b64encode((FONTS / "departure-mono.woff2").read_bytes()).decode()
-    css = f"@font-face{{font-family:P;src:url(data:font/woff2;base64,{pixel})}}.p{{font-family:P,ui-monospace,monospace}}"
-    return svg(w, h, f"{name}. {line1} {line2} {tools}.", "".join(body), css)
+        x = w - 32 - round(len(link) * 10.8)
+        body += [text(w - 32, 50, link, 18, BLUE, "d", "end"), f'<path d="M{x} 57H{w - 32}" stroke="{BLUE}" stroke-width="2"/>']
+    return svg(w, h, f"{name}. {line1} {line2} {tools}.", "".join(body))
 
 
 def write_projects():
