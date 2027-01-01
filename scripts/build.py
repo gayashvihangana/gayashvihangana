@@ -137,14 +137,42 @@ def card(w, h):
 STARS = [(826, 173), (855, 211), (808, 252), (957, 335), (1030, 399), (1034, 118), (871, 301)]
 
 
-def ascii_name(x, y, step):
-    """Draws scripts/name.txt with one "+" per character, brighter on the edges."""
-    rows = (FONTS.parent / "name.txt").read_text().splitlines()
-    on = {(c, r) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "#"}
-    edge = {(c, r) for c, r in on if not {(c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)} <= on}
-    a = step * .42
-    draw = lambda cells: "".join(f"M{x + c * step:.1f} {y + r * step:.1f}h{2 * a:.1f}m-{a:.1f}-{a:.1f}v{2 * a:.1f}" for c, r in sorted(cells))
-    return f'<g fill="none" stroke-width="1.45"><path d="{draw(on - edge)}" stroke="#A9B8EA"/><path d="{draw(edge)}" stroke="#FFFFFF"/></g>'
+# Block capitals for the name: 11 rows above the baseline, 3 below.
+BLOCK = {
+    "G": "..####.. .######. ##....## ##...... ##...... ##..#### ##..#### ##....## ##....## .######. ..####..",
+    "V": "##....## ##....## ##....## ##....## .##..##. .##..##. .##..##. .##..##. ..####.. ..####.. ..####..",
+    "a": ". . . .#####. .###### .....## .###### ####### ##...## ####### .######",
+    "g": ". . . .###### ####### ##...## ##...## ##...## ####### .###### .....## .....## ######. #####..",
+    "h": "##..... ##..... ##..... ######. ####### ##...## ##...## ##...## ##...## ##...## ##...##",
+    "i": "## ## . ## ## ## ## ## ## ## ##",
+    "n": ". . . ######. ####### ##...## ##...## ##...## ##...## ##...## ##...##",
+    "s": ". . . .###### ####### ##..... ######. .###### .....## ####### ######.",
+    "y": ". . . ##...## ##...## ##...## ##...## ##...## ####### .###### .....## .....## ######. #####..",
+}
+
+
+def block_text(x, y, s, px):
+    """Chunky white letters perforated with a fine mesh."""
+    solid, holes, m = [], [], px / 2
+    for ch in s:
+        rows = BLOCK[ch].split()
+        for r, row in enumerate(rows):
+            for c, on in enumerate(row):
+                if on == "#":
+                    px0, py0 = x + c * px, y + r * px
+                    solid.append(f"M{px0:.2f} {py0:.2f}h{px + .05:.2f}v{px + .05:.2f}h-{px + .05:.2f}z")
+                    holes += [f"M{px0 + i * m + m * .3:.2f} {py0 + j * m + m * .3:.2f}h{m * .45:.2f}v{m * .45:.2f}h-{m * .45:.2f}z"
+                              for i in (0, 1) for j in (0, 1)]
+        x += (max(map(len, rows)) + 1.5) * px
+    return f'<path d="{"".join(solid)}" fill="#fff"/><path d="{"".join(holes)}" fill="{BG}"/>'
+
+
+def pixel_text(x, y, s, px, fill):
+    """Thin terminal lettering, one square per pixel. y is the baseline."""
+    glyphs = json.loads((FONTS / "pixel.json").read_text())
+    d = "".join(f"M{x + (n * 9 + c) * px:.2f} {y + (r - 15) * px:.2f}h{px * .92:.2f}v{px * .92:.2f}h-{px * .92:.2f}z"
+                for n, ch in enumerate(s) for r, row in enumerate(glyphs[ch]) for c, on in enumerate(row) if on == "#")
+    return f'<path d="{d}" fill="{fill}"/>'
 
 
 def hero():
@@ -156,10 +184,10 @@ def hero():
     body = [f'<clipPath id="c">{rect(1.5, 1.5, w - 3, h - 3, 17, "#fff")}</clipPath>', rect(.75, .75, w - 1.5, h - 1.5, 18, BG, LINE),
             f'<g clip-path="url(#c)"><g transform="scale({k:.5f}) translate({ox} 0)">'
             f'<image width="1312" height="1199" href="data:image/webp;base64,{art}"/>{stars}</g></g>',
-            ascii_name(42, 34, 3.35),
-            text(44, 236, "Full-stack developer", 25, BLUE, "d"),
-            f'<rect class="k" x="352" y="216" width="13" height="25" fill="{BLUE}"/>',
-            text(44, 276, "Computer Science, UCSC", 21, INK), text(44, 308, "Colombo, Sri Lanka", 21, MUTED)]
+            block_text(44, 44, "Gayash", 5.3), block_text(44, 130, "Vihangana", 5.3),
+            pixel_text(44, 250, "Full-stack developer", 1.9, "#8CA0FF"),
+            f'<rect class="k" x="392" y="230" width="12" height="22" fill="#8CA0FF"/>',
+            pixel_text(44, 288, "Computer Science, UCSC", 1.9, INK), pixel_text(44, 326, "Colombo, Sri Lanka", 1.9, INK)]
     css = ("@keyframes k{50%{opacity:0}}@keyframes s{50%{opacity:.1}}.k{animation:k 1.1s step-end infinite}.s{animation:s 4.5s ease-in-out infinite}"
            "@media(prefers-reduced-motion:reduce){.k,.s{animation:none}}")
     return svg(w, h, "Gayash Vihangana, full-stack developer, working at a desk by a window at night", "".join(body), css)
