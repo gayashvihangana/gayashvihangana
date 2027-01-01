@@ -8,6 +8,7 @@ leaves the previous images in place.
 """
 import base64
 import json
+import math
 import re
 import sys
 import time
@@ -16,20 +17,15 @@ from datetime import date
 from pathlib import Path
 
 USER = "gayashvihangana"
-STATS = f"https://github-readme-stats-pi-two-89.vercel.app/api?username={USER}&include_all_commits=true&count_private=true"
+STATS = f"https://github-readme-stats-pi-two-89.vercel.app/api?username={USER}&include_all_commits=true&count_private=true&show=reviews"
 LANGS = f"https://github-readme-stats-pi-two-89.vercel.app/api/top-langs/?username={USER}&layout=compact&langs_count=20"
 STREAK = f"https://github-readme-streak-stats.herokuapp.com/?user={USER}&type=json"
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = Path(__file__).resolve().parent / "fonts"
 
-COBALT, GOLD, WHITE, PALE = "#2F4BE0", "#FFB627", "#FFFFFF", "#D5DCFF"
-SKYLINE = ["#3C57E8", "#8698F5", "#B0BCFA", "#DCE2FF", "#FFFFFF"]     # contribution level 0-4
-
-THEMES = {
-    "light": dict(bg="#F6F8FA", border="#D1D9E0", ink="#14161C", muted="#59636E", track="#E1E6EC", bar="#2F4BE0", gold="#F0A000"),
-    "dark": dict(bg="#161B22", border="#30363D", ink="#F0F3F6", muted="#9DA7B3", track="#262C35", bar="#7388F5", gold="#FFB627"),
-}
+BG, LINE, INK, MUTED, BLUE, GOLD = "#080D1C", "#1E2A4A", "#F0F3F6", "#93A0C0", "#5C78FF", "#FFB627"
+LEVELS = ["#141D36", "#2A3C96", "#3F58DB", "#7388F5", "#C3CDFF"]     # contribution level 0-4
 
 
 # ---------- data ----------
@@ -57,9 +53,11 @@ def read_grid(svg):
 
 def read_data(snake):
     streak = json.loads(get(STREAK))
-    prs = re.search(r"Total PRs: (\d+)", get(STATS))
+    card = get(STATS)
+    counts = [re.search(p + r"\s*: (\d+)", card) for p in
+              ("Total Commits", "Total PRs", "Total PRs Reviewed", "Total Issues", r"Contributed to \(last year\)")]
     langs = re.findall(r"class=['\"]lang-name['\"]>\s*([^<]+?) ([\d.]+)%", get(LANGS))
-    if not prs or not langs:
+    if not all(counts) or not langs:
         raise ValueError("stats card did not contain the expected numbers")
     return dict(
         grid=read_grid(Path(snake).read_text()),
@@ -67,7 +65,7 @@ def read_data(snake):
         since=date.fromisoformat(streak["firstContribution"]).year,
         current=streak["currentStreak"]["length"],
         longest=streak["longestStreak"]["length"],
-        prs=int(prs[1]),
+        **dict(zip(("commits", "prs", "reviews", "issues", "repos"), (int(c[1]) for c in counts))),
         langs=[(n, float(p)) for n, p in langs[:5]],
     )
 
@@ -79,11 +77,11 @@ def text(x, y, s, size, fill, face="b", anchor="start", extra=""):
     return f'<text class="{face}" x="{x:g}" y="{y:g}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"{extra}>{s}</text>'
 
 
-def svg(w, h, label, body):
+def svg(w, h, label, body, css=""):
     faces = "".join(
         f'@font-face{{font-family:{fam};src:url(data:font/woff2;base64,{base64.b64encode((FONTS / f).read_bytes()).decode()})}}'
-        for fam, f in (("D", "archivo-display.woff2"), ("B", "archivo-body.woff2")))
-    css = faces + ".d{font-family:D,system-ui,sans-serif;font-weight:700}.b{font-family:B,system-ui,sans-serif}"
+        for fam, f in (("D", "courier-prime-bold.woff2"), ("B", "courier-prime-regular.woff2")))
+    css = faces + ".d{font-family:D,Courier New,monospace;font-weight:700}.b{font-family:B,Courier New,monospace}" + css
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{label}">'
             f"<style>{css}</style>{body}</svg>\n")
 
@@ -93,8 +91,8 @@ def rect(x, y, w, h, r=0, fill="none", stroke="none", sw=1.5):
 
 
 def shade(c, k):
-    """Mix a colour towards navy, or towards brown for gold."""
-    dark = "#7A4300" if c == GOLD else "#16248F"
+    """Mix a colour towards the card, or towards brown for gold."""
+    dark = "#7A4300" if c == GOLD else "#0A1130"
     return "#" + "".join(f"{round(int(c[i:i + 2], 16) * k + int(dark[i:i + 2], 16) * (1 - k)):02X}" for i in (1, 3, 5))
 
 
@@ -120,61 +118,97 @@ def skyline(grid, ox, oy, streak, wx=15.6, dx=9.5, sy=5.6, g=0.86):
         left, back = (x, y), (x + wx * g, y - sy * g)
         front, right = (x + dx * g, y + sy * g), (x + (wx + dx) * g, y)
         up = (0, 10, 22, 36, 52)[lv]
-        col = GOLD if (w, d) in lit else SKYLINE[lv]
+        col = GOLD if (w, d) in lit else LEVELS[lv]
         lift = lambda q: (q[0], q[1] - up)
         if up:
-            out.append(poly([lift(left), lift(front), front, left], shade(col, .25)))
+            out.append(poly([lift(left), lift(front), front, left], shade(col, .35)))
             out.append(poly([lift(front), lift(right), right, front], shade(col, .6)))
         out.append(poly([lift(left), lift(back), lift(right), lift(front)], col))
     return "".join(out)
 
 
+def card(w, h):
+    """Dark panel with a faint grid."""
+    lines = "".join(f"M{x} 0V{h}" for x in range(40, w, 40)) + "".join(f"M0 {y}H{w}" for y in range(40, h, 40))
+    return (rect(.75, .75, w - 1.5, h - 1.5, 18, BG, LINE)
+            + f'<path d="{lines}" stroke="#5C78FF" stroke-opacity=".07"/>')
+
+
+def caps(x, y, s, size=17, fill=MUTED, anchor="start"):
+    return text(x, y, s.upper(), size, fill, anchor=anchor, extra=' letter-spacing="3"')
+
+
+def arcs(cx, cy, r, colour, dash, cls):
+    return (f'<circle class="{cls}" cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{colour}" stroke-width="1.8" '
+            f'stroke-dasharray="{dash}" style="transform-origin:{cx}px {cy}px"/>')
+
+
 def hero(d):
-    w, h = 1000, 480
-    body = [rect(0, 0, w, h, 16, COBALT), skyline(d["grid"], 44, 398, d["current"]),
-            text(44, 92, "Gayash", 62, WHITE, "d"), text(44, 154, "Vihangana", 62, WHITE, "d"),
-            text(956, 384, "Full-stack developer", 30, WHITE, "d", "end"),
-            text(956, 416, "Computer Science, UCSC, Sri Lanka", 23, PALE, anchor="end"),
-            text(956, 446, "Skyline: my past year on GitHub", 23, PALE, anchor="end")]
-    return svg(w, h, "Gayash Vihangana, full-stack developer. The skyline is my past year of GitHub contributions.", "".join(body))
+    w, h, cx, cy = 1000, 560, 764, 222
+    hatch = ('<pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">'
+             f'<rect width="6" height="6" fill="#26335F"/><path d="M0 1.5H6M1.5 0V6" stroke="{INK}" stroke-width="1.9"/></pattern>')
+    name = "".join(f'<text class="d" x="42" y="{y}" font-size="86" fill="url(#h)" stroke="{INK}" stroke-width="1.6">{s}</text>'
+                   for y, s in ((176, "Gayash"), (264, "Vihangana")))
+    face = (FONTS.parent / "portrait.svg.txt").read_text()
+    numbers = [("Contributions", f"{d['total']:,}"), ("Pull requests", f"{d['prs']:,}"),
+               ("Code reviews", f"{d['reviews']:,}"), ("Day streak", str(d["current"]))]
+    body = [hatch, card(w, h), caps(44, 84, "Hello, world. I'm", 20, BLUE), name,
+            text(44, 330, "Full-stack developer", 27, INK, "d"),
+            text(44, 364, "Java / TypeScript / Python", 22, INK), text(44, 396, "Colombo, Sri Lanka", 20, MUTED),
+            f'<g transform="translate({cx - 193} {cy - 193})">{face}</g>',
+            arcs(cx, cy, 200, LINE, "none", ""), arcs(cx, cy, 200, BLUE, "150 90 60 120", "r"), arcs(cx, cy, 208, "#8A7BFF", "90 200 130 160", "q"),
+            f'<path d="M44 456H956" stroke="{LINE}" stroke-width="1.5"/>']
+    for i, (label, n) in enumerate(numbers):
+        x = 44 + i * 236
+        body += [caps(x, 491, label, 16), text(x, 534, n, 40, INK, "d")]
+    css = ("@keyframes s{to{transform:rotate(360deg)}}.r{animation:s 60s linear infinite}.q{animation:s 90s linear infinite reverse}"
+           "@media(prefers-reduced-motion:reduce){.r,.q{animation:none}}")
+    return svg(w, h, "Gayash Vihangana, full-stack developer. " + ", ".join(f"{k}: {v}" for k, v in numbers), "".join(body), css)
 
 
-def stat(x, y, value, label, t, mark=None):
-    number, _, unit = value.partition(" ")
-    unit = f'<tspan dx="6" font-size="20">{unit}</tspan>' if unit else ""
-    dot = rect(x, y + 16, 13, 13, 2, mark) if mark else ""
-    return (text(x, y, number, 44, t["ink"], "d").replace("</text>", unit + "</text>") + dot
-            + text(x + (20 if mark else 0), y + 29, label, 19, t["muted"]))
-
-
-def languages(x, y, w, d, t, row=35):
-    peak, full, out = d["langs"][0][1], w - 176, []
-    for i, (name, pct) in enumerate(d["langs"]):
-        yy = y + i * row
-        out += [text(x, yy, name, 19, t["muted"]), rect(x + 114, yy - 12, full, 12, 4, t["track"]),
-                rect(x + 114, yy - 12, max(5, full * pct / peak), 12, 4, t["bar"]),
-                text(x + w, yy, f"{pct:.0f}%", 19, t["ink"], anchor="end")]
+def radar(d, cx, cy, r):
+    """Five counts on a log scale, so 7 issues and 1,500 commits both show."""
+    axes = [("Commits", d["commits"]), ("PRs", d["prs"]), ("Issues", d["issues"]), ("Repos", d["repos"]), ("Reviews", d["reviews"])]
+    top = math.log(max(v for _, v in axes) + 1)
+    at = lambda i, k: (cx + r * k * math.sin(i * math.tau / 5), cy - r * k * math.cos(i * math.tau / 5))
+    ring = lambda ks: " ".join("%.1f,%.1f" % at(i, k) for i, k in enumerate(ks))
+    out = [f'<polygon points="{ring([k] * 5)}" fill="none" stroke="#33436F" stroke-width="1.3"/>' for k in (.25, .5, .75, 1)]
+    out += ['<path d="M%s %sL%.1f %.1f" stroke="#33436F" stroke-width="1.3"/>' % (cx, cy, *at(i, 1)) for i in range(5)]
+    ks = [math.log(v + 1) / top for _, v in axes]
+    out.append(f'<polygon points="{ring(ks)}" fill="{BLUE}" fill-opacity=".28" stroke="{BLUE}" stroke-width="2.5" stroke-linejoin="round"/>')
+    out += ['<circle cx="%.1f" cy="%.1f" r="4.5" fill="%s"/>' % (*at(i, k), INK) for i, k in enumerate(ks)]
+    for i, (label, v) in enumerate(axes):
+        x, y = at(i, 1)
+        x, y, anchor = [(x, y - 42, "middle"), (x + 16, y - 4, "start"), (x + 14, y + 14, "start"), (x - 14, y + 14, "end"), (x - 16, y - 4, "end")][i]
+        out += [text(x, y, label, 20, MUTED, anchor=anchor), text(x, y + 24, f"{v:,}", 22, INK, "d", anchor)]
     return "".join(out)
 
 
-def activity(d, t):
-    w, h = 1000, 236
-    alt = (f"{d['total']:,} contributions since {d['since']}, {d['prs']} pull requests, current streak {d['current']} days, "
-           f"longest streak {d['longest']} days. Most used languages: " + ", ".join(f"{n} {p:.0f}%" for n, p in d["langs"]) + ".")
-    body = [rect(.75, .75, w - 1.5, h - 1.5, 16, t["bg"], t["border"]),
-            stat(44, 76, f"{d['total']:,}", f"contributions since {d['since']}", t),
-            stat(320, 76, f"{d['prs']:,}", "pull requests", t),
-            stat(44, 170, f"{d['current']} days", "current streak", t, t["gold"]),
-            stat(320, 170, f"{d['longest']} days", "longest streak", t),
-            languages(536, 56, 420, d, t)]
+def stats(d):
+    w, h = 1000, 400
+    body = [card(w, h), radar(d, 270, 222, 128), text(574, 82, "Most used languages", 23, INK, "d")]
+    peak = d["langs"][0][1]
+    for i, (name, pct) in enumerate(d["langs"]):
+        y = 128 + i * 46
+        body += [text(574, y, name, 20, MUTED), text(956, y, f"{pct:.0f}%", 20, INK, "d", "end"),
+                 rect(574, y + 9, 382, 9, 4, "#1A2442"), rect(574, y + 9, max(5, 382 * pct / peak), 9, 4, BLUE)]
+    alt = (f"{d['commits']:,} commits, {d['prs']} pull requests, {d['reviews']} reviews, {d['issues']} issues, contributed to {d['repos']} repositories in the last year. "
+           "Most used languages: " + ", ".join(f"{n} {p:.0f}%" for n, p in d["langs"]))
     return svg(w, h, alt, "".join(body))
+
+
+def contributions(d):
+    w, h = 1000, 440
+    body = [card(w, h), skyline(d["grid"], 44, 368, d["current"]),
+            text(44, 82, f"{d['total']:,}", 52, INK, "d"), text(44, 112, f"contributions since {d['since']}", 21, MUTED),
+            text(956, 350, f"{d['current']} day streak", 27, GOLD, "d", "end"), text(956, 380, f"longest: {d['longest']} days", 21, MUTED, anchor="end"),
+            text(956, 408, "past year, day by day", 21, MUTED, anchor="end")]
+    return svg(w, h, f"{d['total']:,} contributions since {d['since']}. Current streak {d['current']} days, longest {d['longest']} days.", "".join(body))
 
 
 def main():
     d = read_data(sys.argv[1])
-    files = {"hero.svg": hero(d)}
-    for name, t in THEMES.items():
-        files[f"activity-{name}.svg"] = activity(d, t)
+    files = {"hero.svg": hero(d), "stats.svg": stats(d), "contributions.svg": contributions(d)}
     (ROOT / "assets").mkdir(exist_ok=True)
     for name, body in files.items():
         (ROOT / "assets" / name).write_text(body)
