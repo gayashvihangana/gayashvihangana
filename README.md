@@ -33,17 +33,9 @@
   <img src="assets/icons/cloudflare.svg" width="58" height="58" alt="Cloudflare" title="Cloudflare" />
 </p>
 
-## 🚀 Top 5 Projects
+## 🚀 Projects
 
-<p><img src="assets/projects/fixy.svg" width="100%" alt="Fixy. Home-services marketplace, team project. Customers book verified cleaners, plumbers and electricians. I own the wallet and payments, built on an append-only ledger." /></p>
-
-<p><img src="assets/projects/swifttrack.svg" width="100%" alt="SwiftTrack. Logistics middleware. One order updates billing, route planning and the warehouse. Load tested at 40 orders a second on one laptop, no errors." /></p>
-
-<p><a href="https://mobilux-demo-gayashvihanganateam.vercel.app/"><img src="assets/projects/mobilux.svg" width="100%" alt="Mobilux. Repair shop management platform. Customers book repairs online, track them and get invoices. Built from my own repair business. Shows real profit per job." /></a></p>
-
-<p><a href="https://github.com/shashindu007/AgriTech"><img src="assets/projects/agritech.svg" width="100%" alt="AgriTech. Farm-to-market platform, team project. Sri Lankan farmers sell their produce directly to buyers. I built listings, offers and orders, and set up monitoring." /></a></p>
-
-<p><a href="https://github.com/gayashvihangana/spudger-releases/releases/latest"><img src="assets/projects/spudger.svg" width="100%" alt="Spudger. Phone diagnostics app for Windows. Reads battery, storage and hardware details over USB. Works with Android and iPhone, and prints repair reports." /></a></p>
+<p><img src="assets/projects/fixy.svg" width="100%" align="top" alt="Fixy. Home services marketplace, a team build. I own the wallet and payments. NestJS, TypeScript, PostgreSQL, Prisma." /><img src="assets/projects/swifttrack.svg" width="100%" align="top" alt="SwiftTrack. Links orders, billing and the warehouse. Load tested at 40 orders a second. Java, Spring Boot, RabbitMQ, Apache Camel, React." /><a href="https://mobilux-demo-gayashvihanganateam.vercel.app/"><img src="assets/projects/mobilux.svg" width="100%" align="top" alt="Mobilux. Runs a repair shop, booking to invoice. Made for my own phone repair business. Next.js, TypeScript, PostgreSQL, Prisma." /></a><a href="https://github.com/shashindu007/AgriTech"><img src="assets/projects/agritech.svg" width="100%" align="top" alt="AgriTech. Farmers sell to buyers. Built by a team. I made the listings, offers and orders. Spring Boot, React, TypeScript, PostgreSQL." /></a><a href="https://github.com/gayashvihangana/spudger-releases/releases/latest"><img src="assets/projects/spudger.svg" width="100%" align="top" alt="Spudger. Checks phone health over USB. A Windows app for repair technicians. Python, Electron, React, TypeScript, SQLite." /></a></p>
 
 ## 📊 GitHub
 
