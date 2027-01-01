@@ -137,58 +137,47 @@ def card(w, h):
 STARS = [(826, 173), (855, 211), (808, 252), (957, 335), (1030, 399), (1034, 118), (871, 301)]
 
 
-# Block capitals for the name: 11 rows above the baseline, 3 below.
-BLOCK = {
-    "G": "..####.. .######. ##....## ##...... ##...... ##..#### ##..#### ##....## ##....## .######. ..####..",
-    "V": "##....## ##....## ##....## ##....## .##..##. .##..##. .##..##. .##..##. ..####.. ..####.. ..####..",
-    "a": ". . . .#####. .###### .....## .###### ####### ##...## ####### .######",
-    "g": ". . . .###### ####### ##...## ##...## ##...## ####### .###### .....## .....## ######. #####..",
-    "h": "##..... ##..... ##..... ######. ####### ##...## ##...## ##...## ##...## ##...## ##...##",
-    "i": "## ## . ## ## ## ## ## ## ## ##",
-    "n": ". . . ######. ####### ##...## ##...## ##...## ##...## ##...## ##...##",
-    "s": ". . . .###### ####### ##..... ######. .###### .....## ####### ######.",
-    "y": ". . . ##...## ##...## ##...## ##...## ##...## ####### .###### .....## .....## ######. #####..",
-}
+# Which sides of its cell each box-drawing character reaches.
+BOX = {"║": "ud", "═": "lr", "╗": "ld", "╔": "rd", "╝": "lu", "╚": "ru"}
 
 
-def block_text(x, y, s, px):
-    """Chunky white letters perforated with a fine mesh."""
-    solid, holes, m = [], [], px / 2
-    for ch in s:
-        rows = BLOCK[ch].split()
-        for r, row in enumerate(rows):
-            for c, on in enumerate(row):
-                if on == "#":
-                    px0, py0 = x + c * px, y + r * px
-                    solid.append(f"M{px0:.2f} {py0:.2f}h{px + .05:.2f}v{px + .05:.2f}h-{px + .05:.2f}z")
-                    holes += [f"M{px0 + i * m + m * .3:.2f} {py0 + j * m + m * .3:.2f}h{m * .45:.2f}v{m * .45:.2f}h-{m * .45:.2f}z"
-                              for i in (0, 1) for j in (0, 1)]
-        x += (max(map(len, rows)) + 1.5) * px
-    return f'<path d="{"".join(solid)}" fill="#fff"/><path d="{"".join(holes)}" fill="{BG}"/>'
+def banner(x, y, rows, cw=5, ch=10):
+    """Draws ASCII banner text: white blocks with a blue line shadow.
 
-
-def pixel_text(x, y, s, px, fill):
-    """Thin terminal lettering, one square per pixel. y is the baseline."""
-    glyphs = json.loads((FONTS / "pixel.json").read_text())
-    d = "".join(f"M{x + (n * 9 + c) * px:.2f} {y + (r - 15) * px:.2f}h{px * .92:.2f}v{px * .92:.2f}h-{px * .92:.2f}z"
-                for n, ch in enumerate(s) for r, row in enumerate(glyphs[ch]) for c, on in enumerate(row) if on == "#")
-    return f'<path d="{d}" fill="{fill}"/>'
+    Everything sits on whole units and the header is drawn at GitHub's own
+    width, so edges land on whole pixels.
+    """
+    blocks, lines = [], []
+    box = lambda px, py, w, h: f"M{px} {py}h{w}v{h}h-{w}z"
+    for r, row in enumerate(rows):
+        py = y + r * ch
+        for run in re.finditer("█+", row):
+            blocks.append(box(x + run.start() * cw, py, len(run[0]) * cw, ch))
+        for c, char in enumerate(row):
+            px, sides = x + c * cw, BOX.get(char, "")
+            lines += [box(*{"u": (px + 1, py, 2, 6), "d": (px + 1, py + 4, 2, 6),
+                            "l": (px, py + 4, 3, 2), "r": (px + 1, py + 4, 4, 2)}[side]) for side in sides]
+    return (f'<g shape-rendering="crispEdges"><path d="{"".join(lines)}" fill="{BLUE}"/>'
+            f'<path d="{"".join(blocks)}" fill="#fff"/></g>')
 
 
 def hero():
     """The night-desk artwork (scripts/scene.webp) with live text beside it."""
-    w, h, k, ox = 1000, 656, 1000 / 1720, 408
+    w, h, k, ox = 846, 532, .47, 506
     art = base64.b64encode((FONTS.parent / "scene.webp").read_bytes()).decode()
+    name = (FONTS.parent / "name.txt").read_text().splitlines()
     stars = "".join(f'<rect class="s" style="animation-delay:{i * .7:.1f}s" x="{x - 4}" y="{y - 4}" width="8" height="8" fill="{INK}"/>'
                     for i, (x, y) in enumerate(STARS))
     body = [f'<clipPath id="c">{rect(1.5, 1.5, w - 3, h - 3, 17, "#fff")}</clipPath>', rect(.75, .75, w - 1.5, h - 1.5, 18, BG, LINE),
             f'<g clip-path="url(#c)"><g transform="scale({k:.5f}) translate({ox} 0)">'
             f'<image width="1312" height="1199" href="data:image/webp;base64,{art}"/>{stars}</g></g>',
-            block_text(44, 44, "Gayash", 5.3), block_text(44, 130, "Vihangana", 5.3),
-            pixel_text(44, 250, "Full-stack developer", 1.9, "#8CA0FF"),
-            f'<rect class="k" x="392" y="230" width="12" height="22" fill="#8CA0FF"/>',
-            pixel_text(44, 288, "Computer Science, UCSC", 1.9, INK), pixel_text(44, 326, "Colombo, Sri Lanka", 1.9, INK)]
-    css = ("@keyframes k{50%{opacity:0}}@keyframes s{50%{opacity:.1}}.k{animation:k 1.1s step-end infinite}.s{animation:s 4.5s ease-in-out infinite}"
+            banner(32, 32, name[:6]), banner(32, 98, name[6:]),
+            text(32, 194, "Full-stack developer", 21, BLUE, "d"),
+            f'<rect class="k" x="290" y="177" width="11" height="21" fill="{BLUE}"/>',
+            text(32, 228, "Computer Science, UCSC", 22, INK, "p"), text(32, 256, "Colombo, Sri Lanka", 22, INK, "p")]
+    pixel = base64.b64encode((FONTS / "departure-mono.woff2").read_bytes()).decode()
+    css = (f"@font-face{{font-family:P;src:url(data:font/woff2;base64,{pixel})}}.p{{font-family:P,ui-monospace,monospace}}"
+           "@keyframes k{50%{opacity:0}}@keyframes s{50%{opacity:.1}}.k{animation:k 1.1s step-end infinite}.s{animation:s 4.5s ease-in-out infinite}"
            "@media(prefers-reduced-motion:reduce){.k,.s{animation:none}}")
     return svg(w, h, "Gayash Vihangana, full-stack developer, working at a desk by a window at night", "".join(body), css)
 
